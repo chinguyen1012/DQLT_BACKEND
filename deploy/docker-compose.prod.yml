@@ -1,0 +1,54 @@
+services:
+  mongo:
+    image: mongo:7
+    container_name: dqlt-mongo
+    restart: unless-stopped
+    command: ["mongod", "--wiredTigerCacheSizeGB", "0.25"]
+    volumes:
+      - dqlt_mongo_data:/data/db
+    networks:
+      - dqlt
+    mem_limit: 384m
+
+  backend:
+    build:
+      context: ./backend
+    container_name: dqlt-backend
+    restart: unless-stopped
+    env_file:
+      - .env
+    environment:
+      NODE_ENV: production
+      PORT: "8100"
+      MONGO_URI: mongodb://mongo:27017/dqlt
+    ports:
+      - "127.0.0.1:8100:8100"
+    depends_on:
+      - mongo
+    networks:
+      - dqlt
+    mem_limit: 256m
+
+  frontend:
+    build:
+      context: ./frontend
+      args:
+        NEXT_PUBLIC_API_URL: https://dqlt.qlvb.id.vn/api
+    container_name: dqlt-frontend
+    restart: unless-stopped
+    environment:
+      NODE_ENV: production
+      NEXT_PUBLIC_API_URL: https://dqlt.qlvb.id.vn/api
+    ports:
+      - "127.0.0.1:3100:3100"
+    depends_on:
+      - backend
+    networks:
+      - dqlt
+    mem_limit: 320m
+
+networks:
+  dqlt:
+
+volumes:
+  dqlt_mongo_data:
