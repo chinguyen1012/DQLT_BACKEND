@@ -4,6 +4,7 @@ import {
   IsInt,
   IsMongoId,
   IsNotEmpty,
+  IsNumber,
   IsOptional,
   IsString,
   Max,
@@ -55,6 +56,20 @@ export class CreateHouseholdDto {
   ghiChu?: string;
 
   @IsOptional()
+  @Type(() => Number)
+  @IsNumber()
+  @Min(-90)
+  @Max(90)
+  lat?: number;
+
+  @IsOptional()
+  @Type(() => Number)
+  @IsNumber()
+  @Min(-180)
+  @Max(180)
+  lng?: number;
+
+  @IsOptional()
   @IsMongoId({ message: 'Dân quân phụ trách không hợp lệ' })
   managedBy?: string;
 
@@ -91,6 +106,20 @@ export class UpdateHouseholdDto {
   @IsOptional()
   @IsString()
   ghiChu?: string;
+
+  @IsOptional()
+  @Type(() => Number)
+  @IsNumber()
+  @Min(-90)
+  @Max(90)
+  lat?: number | null;
+
+  @IsOptional()
+  @Type(() => Number)
+  @IsNumber()
+  @Min(-180)
+  @Max(180)
+  lng?: number | null;
 
   @IsOptional()
   @IsMongoId({ message: 'Dân quân phụ trách không hợp lệ' })

@@ -38,6 +38,12 @@ export class Household {
   @Prop({ default: '' })
   ghiChu: string;
 
+  @Prop()
+  lat?: number;
+
+  @Prop()
+  lng?: number;
+
   @Prop({
     type: mongoose.Schema.Types.ObjectId,
     ref: 'User',

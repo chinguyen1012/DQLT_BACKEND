@@ -81,6 +81,8 @@ export class HouseholdsService {
       diaChi: dto.diaChi.trim(),
       soDienThoai: dto.soDienThoai.trim(),
       ghiChu: dto.ghiChu?.trim() || '',
+      lat: dto.lat,
+      lng: dto.lng,
       managedBy,
       members: (dto.members || []).map((member) => this.cleanMember(member)),
     });
@@ -95,6 +97,16 @@ export class HouseholdsService {
     if (dto.diaChi !== undefined) doc.diaChi = dto.diaChi.trim();
     if (dto.soDienThoai !== undefined) doc.soDienThoai = dto.soDienThoai.trim();
     if (dto.ghiChu !== undefined) doc.ghiChu = dto.ghiChu.trim();
+    if (dto.lat !== undefined) doc.lat = dto.lat ?? undefined;
+    if (dto.lng !== undefined) doc.lng = dto.lng ?? undefined;
+    if (
+      dto.diaChi !== undefined &&
+      dto.lat === undefined &&
+      dto.lng === undefined
+    ) {
+      doc.lat = undefined;
+      doc.lng = undefined;
+    }
 
     if (dto.managedBy !== undefined) {
       if (user.role !== 'BCH') {

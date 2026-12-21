@@ -6,6 +6,7 @@ import { UsersModule } from './users/users.module';
 import { HouseholdsModule } from './households/households.module';
 import { StatsModule } from './stats/stats.module';
 import { SeedModule } from './seed/seed.module';
+import { GeoModule } from './geo/geo.module';
 
 @Module({
   imports: [
@@ -24,6 +25,7 @@ import { SeedModule } from './seed/seed.module';
     HouseholdsModule,
     StatsModule,
     SeedModule,
+    GeoModule,
   ],
 })
 export class AppModule {}
