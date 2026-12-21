@@ -47,6 +47,7 @@ export class HouseholdsService {
       filter.$or = [
         { hoTen: regex },
         { diaChi: regex },
+        { khuPho: regex },
         { soDienThoai: regex },
         { 'members.hoTen': regex },
         { 'members.soDienThoai': regex },
@@ -64,20 +65,21 @@ export class HouseholdsService {
       this.householdModel.countDocuments(filter),
     ]);
 
-    return { items, total, page, limit };
+    return { items: items.map((item) => this.present(item)), total, page, limit };
   }
 
   async findOne(user: AuthUser, id: string) {
     const doc = await this.loadOwned(user, id);
     await doc.populate('managedBy', MANAGER_FIELDS);
-    return doc;
+    return this.present(doc.toObject());
   }
 
   async create(user: AuthUser, dto: CreateHouseholdDto) {
     const managedBy = await this.resolveManager(user, dto.managedBy, true);
     const household = await this.householdModel.create({
       hoTen: dto.hoTen.trim(),
-      tuoi: dto.tuoi,
+      namSinh: dto.namSinh,
+      khuPho: dto.khuPho.trim(),
       diaChi: dto.diaChi.trim(),
       soDienThoai: dto.soDienThoai.trim(),
       ghiChu: dto.ghiChu?.trim() || '',
@@ -93,7 +95,8 @@ export class HouseholdsService {
     const doc = await this.loadOwned(user, id);
 
     if (dto.hoTen !== undefined) doc.hoTen = dto.hoTen.trim();
-    if (dto.tuoi !== undefined) doc.tuoi = dto.tuoi;
+    if (dto.namSinh !== undefined) doc.namSinh = dto.namSinh;
+    if (dto.khuPho !== undefined) doc.khuPho = dto.khuPho.trim();
     if (dto.diaChi !== undefined) doc.diaChi = dto.diaChi.trim();
     if (dto.soDienThoai !== undefined) doc.soDienThoai = dto.soDienThoai.trim();
     if (dto.ghiChu !== undefined) doc.ghiChu = dto.ghiChu.trim();
@@ -142,7 +145,7 @@ export class HouseholdsService {
     const member = this.memberList(doc).id(memberId);
     if (!member) throw new NotFoundException('Không tìm thấy thành viên');
     member.hoTen = dto.hoTen.trim();
-    member.tuoi = dto.tuoi;
+    member.namSinh = dto.namSinh;
     member.quanHe = dto.quanHe.trim();
     member.soDienThoai = dto.soDienThoai?.trim() || '';
     await doc.save();
@@ -203,7 +206,8 @@ export class HouseholdsService {
     return doc.members as unknown as {
       id(memberId: string): {
         hoTen: string;
-        tuoi: number;
+        namSinh?: number;
+        tuoi?: number;
         quanHe: string;
         soDienThoai: string;
         deleteOne(): void;
@@ -214,9 +218,28 @@ export class HouseholdsService {
   private cleanMember(member: MemberDto) {
     return {
       hoTen: member.hoTen.trim(),
-      tuoi: member.tuoi,
+      namSinh: member.namSinh,
       quanHe: member.quanHe.trim(),
       soDienThoai: member.soDienThoai?.trim() || '',
+    };
+  }
+
+  private present(doc: Record<string, any>) {
+    const year = new Date().getFullYear();
+    const birthYear = (namSinh?: number, tuoi?: number) => {
+      if (typeof namSinh === 'number') return namSinh;
+      if (typeof tuoi === 'number') return year - tuoi;
+      return undefined;
+    };
+
+    return {
+      ...doc,
+      namSinh: birthYear(doc.namSinh, doc.tuoi),
+      khuPho: doc.khuPho || '',
+      members: (doc.members || []).map((member: Record<string, any>) => ({
+        ...member,
+        namSinh: birthYear(member.namSinh, member.tuoi),
+      })),
     };
   }
 }

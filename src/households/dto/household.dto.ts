@@ -12,16 +12,18 @@ import {
   ValidateNested,
 } from 'class-validator';
 
+const CURRENT_YEAR = new Date().getFullYear();
+
 export class MemberDto {
   @IsString()
   @IsNotEmpty({ message: 'Vui lòng nhập họ tên thành viên' })
   hoTen: string;
 
   @Type(() => Number)
-  @IsInt({ message: 'Tuổi thành viên phải là số nguyên' })
-  @Min(0, { message: 'Tuổi không hợp lệ' })
-  @Max(130, { message: 'Tuổi không hợp lệ' })
-  tuoi: number;
+  @IsInt({ message: 'Năm sinh thành viên phải là số nguyên' })
+  @Min(1900, { message: 'Năm sinh không hợp lệ' })
+  @Max(CURRENT_YEAR, { message: 'Năm sinh không hợp lệ' })
+  namSinh: number;
 
   @IsString()
   @IsNotEmpty({ message: 'Vui lòng chọn quan hệ' })
@@ -38,10 +40,14 @@ export class CreateHouseholdDto {
   hoTen: string;
 
   @Type(() => Number)
-  @IsInt({ message: 'Tuổi phải là số nguyên' })
-  @Min(0)
-  @Max(130)
-  tuoi: number;
+  @IsInt({ message: 'Năm sinh phải là số nguyên' })
+  @Min(1900, { message: 'Năm sinh không hợp lệ' })
+  @Max(CURRENT_YEAR, { message: 'Năm sinh không hợp lệ' })
+  namSinh: number;
+
+  @IsString()
+  @IsNotEmpty({ message: 'Vui lòng nhập khu phố' })
+  khuPho: string;
 
   @IsString()
   @IsNotEmpty({ message: 'Vui lòng nhập địa chỉ' })
@@ -88,10 +94,15 @@ export class UpdateHouseholdDto {
 
   @IsOptional()
   @Type(() => Number)
-  @IsInt({ message: 'Tuổi phải là số nguyên' })
-  @Min(0)
-  @Max(130)
-  tuoi?: number;
+  @IsInt({ message: 'Năm sinh phải là số nguyên' })
+  @Min(1900, { message: 'Năm sinh không hợp lệ' })
+  @Max(CURRENT_YEAR, { message: 'Năm sinh không hợp lệ' })
+  namSinh?: number;
+
+  @IsOptional()
+  @IsString()
+  @IsNotEmpty({ message: 'Khu phố không được để trống' })
+  khuPho?: string;
 
   @IsOptional()
   @IsString()

@@ -8,8 +8,11 @@ export class HouseholdMember {
   @Prop({ required: true, trim: true })
   hoTen: string;
 
-  @Prop({ required: true })
-  tuoi: number;
+  @Prop()
+  namSinh?: number;
+
+  @Prop()
+  tuoi?: number;
 
   @Prop({ required: true, trim: true })
   quanHe: string;
@@ -26,8 +29,14 @@ export class Household {
   @Prop({ required: true, trim: true })
   hoTen: string;
 
-  @Prop({ required: true })
-  tuoi: number;
+  @Prop()
+  namSinh?: number;
+
+  @Prop()
+  tuoi?: number;
+
+  @Prop({ default: '', trim: true })
+  khuPho: string;
 
   @Prop({ required: true, trim: true })
   diaChi: string;
