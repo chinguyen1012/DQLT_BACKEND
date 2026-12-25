@@ -8,7 +8,7 @@ import { InjectModel } from '@nestjs/mongoose';
 import * as bcrypt from 'bcrypt';
 import { Model, Types } from 'mongoose';
 import { AuthUser } from '../common/auth-user';
-import { assertObjectId } from '../common/object-id';
+import { assertObjectId, escapeRegex } from '../common/object-id';
 import { Household, HouseholdDocument } from '../households/schemas/household.schema';
 import {
   CreateDanQuanDto,
@@ -51,14 +51,39 @@ export class UsersService {
     return { ok: true };
   }
 
-  async findAll(): Promise<any[]> {
-    const users = await this.userModel
-      .find({ role: 'DAN_QUAN' })
+  async findAll(query?: { q?: string; page?: number; limit?: number }): Promise<any> {
+    const filter: Record<string, unknown> = { role: 'DAN_QUAN' };
+    const keyword = query?.q?.trim();
+    if (keyword) {
+      const regex = new RegExp(escapeRegex(keyword), 'i');
+      filter.$or = [
+        { name: regex },
+        { username: regex },
+        { phone: regex },
+        { khuVuc: regex },
+      ];
+    }
+
+    const paginate = query?.page != null || query?.limit != null;
+    const page = Math.max(1, Number(query?.page) || 1);
+    const limit = Math.min(100, Math.max(1, Number(query?.limit) || 10));
+
+    const finder = this.userModel
+      .find(filter)
       .select(PUBLIC_FIELDS)
-      .sort({ createdAt: -1 })
-      .lean();
+      .sort({ createdAt: -1 });
+
+    const [users, total] = await Promise.all([
+      (paginate ? finder.skip((page - 1) * limit).limit(limit) : finder).lean(),
+      paginate ? this.userModel.countDocuments(filter) : Promise.resolve(0),
+    ]);
 
     const counts = await this.householdModel.aggregate([
+      {
+        $match: {
+          managedBy: { $in: users.map((user) => user._id) },
+        },
+      },
       {
         $group: {
           _id: '$managedBy',
@@ -68,8 +93,7 @@ export class UsersService {
       },
     ]);
     const map = new Map(counts.map((row) => [String(row._id), row]));
-
-    return users.map((user) => {
+    const items = users.map((user) => {
       const row = map.get(String(user._id));
       return {
         ...user,
@@ -77,6 +101,9 @@ export class UsersService {
         memberCount: row?.memberCount || 0,
       };
     });
+
+    if (!paginate) return items;
+    return { items, total, page, limit };
   }
 
   async findOne(actor: AuthUser, id: string) {

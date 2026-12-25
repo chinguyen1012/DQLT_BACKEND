@@ -1,6 +1,7 @@
 import { Type } from 'class-transformer';
 import {
   IsArray,
+  IsIn,
   IsInt,
   IsMongoId,
   IsNotEmpty,
@@ -11,6 +12,7 @@ import {
   Min,
   ValidateNested,
 } from 'class-validator';
+import { KHU_PHO } from '../khu-pho';
 
 const CURRENT_YEAR = new Date().getFullYear();
 
@@ -46,7 +48,8 @@ export class CreateHouseholdDto {
   namSinh: number;
 
   @IsString()
-  @IsNotEmpty({ message: 'Vui lòng nhập khu phố' })
+  @IsNotEmpty({ message: 'Vui lòng chọn khu phố' })
+  @IsIn(KHU_PHO, { message: 'Vui lòng chọn khu phố trong danh sách' })
   khuPho: string;
 
   @IsString()
@@ -102,6 +105,7 @@ export class UpdateHouseholdDto {
   @IsOptional()
   @IsString()
   @IsNotEmpty({ message: 'Khu phố không được để trống' })
+  @IsIn(KHU_PHO, { message: 'Vui lòng chọn khu phố trong danh sách' })
   khuPho?: string;
 
   @IsOptional()

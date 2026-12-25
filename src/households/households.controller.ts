@@ -29,12 +29,14 @@ export class HouseholdsController {
     @Req() req: { user: AuthUser },
     @Query('q') q?: string,
     @Query('managedBy') managedBy?: string,
+    @Query('khuPho') khuPho?: string,
     @Query('page') page?: string,
     @Query('limit') limit?: string,
   ) {
     return this.householdsService.list(req.user, {
       q,
       managedBy,
+      khuPho,
       page: Number(page),
       limit: Number(limit),
     });

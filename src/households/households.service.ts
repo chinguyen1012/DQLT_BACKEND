@@ -15,6 +15,7 @@ import {
   UpdateHouseholdDto,
 } from './dto/household.dto';
 import { Household, HouseholdDocument } from './schemas/household.schema';
+import { normalizeKhuPho } from './khu-pho';
 
 const MANAGER_FIELDS = 'name username phone khuVuc';
 
@@ -28,7 +29,7 @@ export class HouseholdsService {
 
   async list(
     user: AuthUser,
-    query: { q?: string; managedBy?: string; page?: number; limit?: number },
+    query: { q?: string; managedBy?: string; khuPho?: string; page?: number; limit?: number },
   ) {
     const page = Math.max(1, Number(query.page) || 1);
     const limit = Math.min(100, Math.max(1, Number(query.limit) || 20));
@@ -52,6 +53,13 @@ export class HouseholdsService {
         { 'members.hoTen': regex },
         { 'members.soDienThoai': regex },
       ];
+    }
+
+    const khuPho = normalizeKhuPho(query.khuPho);
+    if (khuPho) {
+      filter.khuPho = {
+        $regex: new RegExp(`^(?:khu phố\\s+)?${escapeRegex(khuPho)}$`, 'i'),
+      };
     }
 
     const [items, total] = await Promise.all([
